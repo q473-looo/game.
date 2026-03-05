@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>逃げろゲーム</title>
+
+<style>
+body{
+  margin:0;
+  background:linear-gradient(#87ceeb,#4caf50);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+  font-family:sans-serif;
+}
+
+#game{
+  width:800px;
+  height:500px;
+  background:#c8f7c5;
+  border:5px solid #333;
+  position:relative;
+  overflow:hidden;
+}
+
+.title{
+  position:absolute;
+  top:10px;
+  left:50%;
+  transform:translateX(-50%);
+  font-size:26px;
+  font-weight:bold;
+}
+
+#score{
+  position:absolute;
+  top:40px;
+  left:10px;
+  font-size:18px;
+}
+
+.player{
+  width:30px;
+  height:30px;
+  background:blue;
+  border-radius:6px;
+  position:absolute;
+}
+
+.enemy{
+  width:30px;
+  height:30px;
+  background:red;
+  border-radius:6px;
+  position:absolute;
+}
+
+.obstacle{
+  background:#8b4513;
+  position:absolute;
+}
+
+/* 装飾 */
+.tree{
+  position:absolute;
+  width:20px;
+  height:40px;
+  background:#2e8b57;
+  border-radius:10px;
+}
+
+.bush{
+  position:absolute;
+  width:30px;
+  height:15px;
+  background:#3cb371;
+  border-radius:10px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="game">
+
+<div class="title">逃げろゲーム</div>
+<div id="score">Score:0</div>
+
+<div id="player" class="player"></div>
+<div id="enemy" class="enemy"></div>
+
+<!-- 障害物 -->
+<div class="obstacle" style="left:200px;top:150px;width:200px;height:30px;"></div>
+<div class="obstacle" style="left:500px;top:300px;width:30px;height:150px;"></div>
+<div class="obstacle" style="left:100px;top:350px;width:150px;height:30px;"></div>
+
+<!-- 装飾 -->
+<div class="tree" style="left:50px;top:80px;"></div>
+<div class="tree" style="left:700px;top:120px;"></div>
+<div class="bush" style="left:350px;top:420px;"></div>
+<div class="bush" style="left:600px;top:420px;"></div>
+
+</div>
+
+<script>
+
+const player = document.getElementById("player")
+const enemy = document.getElementById("enemy")
+const scoreText = document.getElementById("score")
+const obstacles = document.querySelectorAll(".obstacle")
+
+let playerX = 50
+let playerY = 50
+
+let enemyX = 700
+let enemyY = 400
+
+let score = 0
+const keys = {}
+
+document.addEventListener("keydown",e=>{
+  keys[e.key] = true
+})
+
+document.addEventListener("keyup",e=>{
+  keys[e.key] = false
+})
+
+function collide(a,b){
+  return(
+    a.left < b.right &&
+    a.right > b.left &&
+    a.top < b.bottom &&
+    a.bottom > b.top
+  )
+}
+
+function movePlayer(){
+
+  let newX = playerX
+  let newY = playerY
+
+  if(keys["ArrowLeft"]) newX -= 4
+  if(keys["ArrowRight"]) newX += 4
+  if(keys["ArrowUp"]) newY -= 4
+  if(keys["ArrowDown"]) newY += 4
+
+  player.style.left = newX + "px"
+  player.style.top = newY + "px"
+
+  let rect = player.getBoundingClientRect()
+  let hit = false
+
+  obstacles.forEach(o=>{
+    if(collide(rect,o.getBoundingClientRect())) hit = true
+  })
+
+  if(!hit){
+    playerX = newX
+    playerY = newY
+  }
+
+  player.style.left = playerX + "px"
+  player.style.top = playerY + "px"
+}
+
+function moveEnemy(){
+
+  let dx = playerX - enemyX
+  let dy = playerY - enemyY
+  let dist = Math.sqrt(dx*dx + dy*dy)
+
+  enemyX += dx/dist * 1.8
+  enemyY += dy/dist * 1.8
+
+  enemy.style.left = enemyX + "px"
+  enemy.style.top = enemyY + "px"
+}
+
+function gameOver(){
+
+  const p = player.getBoundingClientRect()
+  const e = enemy.getBoundingClientRect()
+
+  if(collide(p,e)){
+    alert("ゲームオーバー！ Score:"+score)
+    location.reload()
+  }
+}
+
+function update(){
+
+  movePlayer()
+  moveEnemy()
+  gameOver()
+
+  score++
+  scoreText.textContent = "Score:"+score
+
+  requestAnimationFrame(update)
+}
+
+update()
+
+</script>
+
+</body>
+</html>
